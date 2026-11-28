@@ -364,7 +364,7 @@ const SOCIALS = [
   },
   {
     label: "Email",
-    href: "mailto:khadidja.khaoila.hassani@gmail.com",
+    href: "mailto:contact@berrystudio.shop",
     path: "M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm9 7.2L4.2 6.8 3.2 8l8.8 6.2L20.8 8l-1-1.2z",
   },
 ] as const;

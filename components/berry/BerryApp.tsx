@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { NAV, SUB_ROUTES } from "@/lib/berry/catalog";
-import { googleConfigured, renderGoogleButton } from "@/lib/berry/google";
+import { googleConfigured, preloadGoogleScript, renderGoogleButton } from "@/lib/berry/google";
 import { Icon } from "./Icon";
 import {
   AccountScreen,
@@ -85,10 +85,16 @@ function GoogleModal() {
   const buttonRef = useRef<HTMLDivElement>(null);
   const signIn = useRef(berry?.signInWithGoogle);
   const [loadError, setLoadError] = useState("");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     signIn.current = berry?.signInWithGoogle;
   });
+
+  // Download Google's script as soon as the app opens, not when the modal opens.
+  useEffect(() => {
+    if (real) preloadGoogleScript();
+  }, [real]);
 
   useEffect(() => {
     if (!open) return;
@@ -100,13 +106,18 @@ function GoogleModal() {
     if (!container) return;
     let cancelled = false;
     setLoadError("");
+    setReady(false);
     renderGoogleButton(
       container,
       (credential) => void signIn.current?.(credential),
       Math.min(320, Math.max(220, container.clientWidth || 280)),
-    ).catch((error: unknown) => {
-      if (!cancelled) setLoadError(error instanceof Error ? error.message : "Google sign-in failed to load");
-    });
+    )
+      .then(() => {
+        if (!cancelled) setReady(true);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setLoadError(error instanceof Error ? error.message : "Google sign-in failed to load");
+      });
     return () => {
       cancelled = true;
     };
@@ -132,6 +143,11 @@ function GoogleModal() {
               Choose your Google account to sign in or create your Berry Studio account.
             </p>
             <div ref={buttonRef} style={{ display: "flex", justifyContent: "center", minHeight: 44 }} />
+            {!ready && !loadError ? (
+              <p role="status" style={{ color: "var(--mut)", fontSize: 14, margin: "8px 0 0", textAlign: "center" }}>
+                Loading Google sign-in…
+              </p>
+            ) : null}
             {loadError ? (
               <p role="alert" style={{ color: "var(--mut)", fontSize: 14, margin: "12px 0 0" }}>
                 {loadError}

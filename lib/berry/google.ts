@@ -42,6 +42,14 @@ export function googleConfigured() {
   return Boolean(googleClientId());
 }
 
+/** Starts downloading Google's script early so the sign-in button is ready when the modal opens. */
+export function preloadGoogleScript() {
+  if (!googleConfigured()) return;
+  loadScript().catch(() => {
+    /* the modal shows the error if it is opened */
+  });
+}
+
 function loadScript() {
   if (typeof window === "undefined") return Promise.reject(new Error("No window"));
   if (window.google?.accounts?.id) return Promise.resolve();
